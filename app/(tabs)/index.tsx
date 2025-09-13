@@ -1,98 +1,240 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React, { useState, useRef } from "react";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  FlatList,
+  Pressable,
+  Animated,
+  ScrollView,
+  Dimensions,
+} from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import FontAwesome from "@expo/vector-icons/FontAwesome";
+import Feather from "@expo/vector-icons/Feather";
+import { RFValue } from "react-native-responsive-fontsize"; 
+import "../global.css";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+const { width } = Dimensions.get("window"); 
 
-export default function HomeScreen() {
+const images = [
+  { id: 1, uri: "https://picsum.photos/200/300?random=1" },
+  { id: 2, uri: "https://picsum.photos/200/300?random=2" },
+  { id: 3, uri: "https://picsum.photos/200/300?random=3" },
+  { id: 4, uri: "https://picsum.photos/200/300?random=4" },
+  { id: 5, uri: "https://picsum.photos/200/300?random=5" },
+  { id: 6, uri: "https://picsum.photos/200/300?random=6" },
+  { id: 7, uri: "https://picsum.photos/200/300?random=7" },
+  { id: 8, uri: "https://picsum.photos/200/300?random=8" },
+  { id: 9, uri: "https://picsum.photos/200/300?random=9" },
+  { id: 10, uri: "https://picsum.photos/200/300?random=10" },
+];
+
+const InterviewScreen = () => {
+  const [activeTab, setActiveTab] = useState("Smart Script");
+  const [selectedImage, setSelectedImage] = useState<number | null>(null);
+
+  // Animation state
+  const scaleAnim = useRef(new Animated.Value(1)).current;
+
+  const handlePress = (id: number) => {
+    setSelectedImage(id);
+
+    // Animate scale when clicked
+    Animated.sequence([
+      Animated.timing(scaleAnim, {
+        toValue: 1.1,
+        duration: 150,
+        useNativeDriver: true,
+      }),
+      Animated.timing(scaleAnim, {
+        toValue: 1,
+        duration: 150,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  };
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
+    <SafeAreaProvider>
+      <SafeAreaView
+        style={{ flex: 1, backgroundColor: "black", padding:22}}
+        className="flex-1 px-4"
+      >
+        <ScrollView>
+          {/* Close Button */}
+          <View className="items-start mt-6">
+            <View className="p-3 rounded-full">
+              <FontAwesome name="times" size={24} color="white" />
+            </View>
+          </View>
+
+          {/* Tabs */}
+          <View className="flex-row justify-center mt-6 mb-4">
+            <TouchableOpacity
+              className={`px-6 py-2 border-b-2 ${
+                activeTab === "Smart Script"
+                  ? "border-blue-500"
+                  : "border-transparent"
+              }`}
+              onPress={() => setActiveTab("Smart Script")}
+            >
+              <Text
+                style={{ fontSize: RFValue(16) }}
+                className={`${
+                  activeTab === "Smart Script"
+                    ? "text-blue-500 font-bold"
+                    : "text-white"
+                }`}
+              >
+                Smart Script
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              className={`px-6 py-2 border-b-2 ${
+                activeTab === "Advance Script"
+                  ? "border-blue-500"
+                  : "border-transparent"
+              }`}
+              onPress={() => setActiveTab("Advance Script")}
+            >
+              <Text
+                style={{ fontSize: RFValue(16) }}
+                className={`${
+                  activeTab === "Advance Script"
+                    ? "text-white font-bold"
+                    : "text-white"
+                }`}
+              >
+                Advance Script
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Content */}
+          <View className="px-4 mt-4">
+            {activeTab === "Smart Script" ? (
+              <Text
+                style={{ fontSize: RFValue(20) }}
+                className="font-semibold text-white"
+              >
+                What type of Poster do you want to create?
+              </Text>
+            ) : (
+              <Text
+                style={{ fontSize: RFValue(18) }}
+                className="font-semibold text-white"
+              >
+                This is Advance Script
+              </Text>
+            )}
+          </View>
+
+          {/* Image Swipe */}
+          <View className="mt-6">
+            <FlatList
+              data={images}
+              keyExtractor={(item) => item.id.toString()}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              renderItem={({ item }) => (
+                <Pressable
+                  onPress={() => handlePress(item.id)}
+                  className="mr-4"
+                >
+                  <Animated.Image
+                    source={{ uri: item.uri }}
+                    className="w-48 h-64 rounded-xl"
+                    style={{
+                      transform: [
+                        { scale: selectedImage === item.id ? scaleAnim : 1 },
+                      ],
+                      borderWidth: selectedImage === item.id ? 3 : 0,
+                      borderColor:
+                        selectedImage === item.id ? "white" : "transparent",
+                    }}
+                  />
+                </Pressable>
+              )}
             />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+            {/* Description Box */}
+            <View className="mt-6 bg-white/10 shadow-2xl shadow-black/70 px-6 py-6 rounded-2xl">
+              <Text
+                style={{ fontSize: RFValue(15) }}
+                className="text-white leading-7 font-medium mb-4"
+              >
+                Stunning promotional image of a deliciously decorated cake,
+                emphasizing its layers, frosting, and toppings in an enticing
+                setting.
+              </Text>
+              <View className="flex justify-end items-end mt-10">
+                <Feather name="image" size={28} color="white" />
+              </View>
+            </View>
+
+            {/* Settings Box */}
+            <Text
+              style={{ fontSize: RFValue(16) }}
+              className="text-white mt-4 font-bold"
+            >
+              Settings
+            </Text>
+            <View className="mt-6 bg-white/10 shadow-2xl shadow-black/70 px-6 py-8 rounded-2xl flex flex-col gap-10">
+              <View className="flex-row justify-between items-center">
+                <Text
+                  style={{ fontSize: RFValue(15) }}
+                  className="text-white font-semibold"
+                >
+                  Size
+                </Text>
+                <View className="flex flex-row items-center gap-4">
+                  <Text
+                    style={{ fontSize: RFValue(14) }}
+                    className="text-gray-300"
+                  >
+                    1080 × 1920 px
+                  </Text>
+                  <Feather name="chevron-right" size={24} color="white" />
+                </View>
+              </View>
+              <View className="flex-row justify-between items-center">
+                <Text
+                  style={{ fontSize: RFValue(15) }}
+                  className="text-white font-semibold"
+                >
+                  Category
+                </Text>
+                <View className="flex flex-row items-center gap-4">
+                  <Text
+                    style={{ fontSize: RFValue(14) }}
+                    className="text-gray-300"
+                  >
+                    Food and breverage
+                  </Text>
+                  <Feather name="chevron-right" size={24} color="white" />
+                </View>
+              </View>
+            </View>
+
+            {/* Generate Button */}
+            <TouchableOpacity
+              style={{ width: width * 0.8 }}
+              className="self-center mt-6 bg-white py-4 rounded-2xl items-center shadow-lg "
+            >
+              <Text
+                style={{ fontSize: RFValue(16) }}
+                className="text-black font-semibold"
+              >
+                Generate
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
-}
+};
 
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});
+export default InterviewScreen;
